@@ -106,6 +106,21 @@ async function copyCommand(command, statusElement) {
   }
 }
 
+function makeCopyButton(command, statusElement, label = "Copy command") {
+  const button = document.createElement("button");
+  button.className = "copy-icon";
+  button.type = "button";
+  button.setAttribute("aria-label", label);
+  button.title = label;
+  button.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<rect x="8" y="8" width="12" height="13" rx="2"></rect>' +
+    '<path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"></path>' +
+    "</svg>";
+  button.addEventListener("click", () => copyCommand(command, statusElement));
+  return button;
+}
+
 function renderSteps(steps) {
   stepsContainer.replaceChildren();
   steps.forEach((step, index) => {
@@ -138,19 +153,17 @@ function renderSteps(steps) {
     }
 
     if (step.command) {
+      const commandWrap = document.createElement("div");
+      commandWrap.className = "step-command";
       const codeBlock = document.createElement("pre");
       const code = document.createElement("code");
       code.textContent = step.command;
       codeBlock.append(code);
-
-      const copyButton = document.createElement("button");
-      copyButton.className = "copy-button";
-      copyButton.type = "button";
-      copyButton.textContent = "Copy command";
-      copyButton.addEventListener("click", () =>
-        copyCommand(step.command, copyStatus),
+      commandWrap.append(
+        codeBlock,
+        makeCopyButton(step.command, copyStatus),
       );
-      article.append(codeBlock, copyButton);
+      article.append(commandWrap);
     }
     stepsContainer.append(article);
   });

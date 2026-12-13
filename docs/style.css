@@ -357,22 +357,43 @@ h1 span {
   font-size: 0.84rem;
 }
 
-.copy-button {
-  padding: 7px 10px;
+.copy-icon {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
   border: 1px solid var(--line);
   background: var(--surface-raised);
   cursor: pointer;
-  font-size: 0.75rem;
 }
 
-.copy-button:hover {
+.copy-icon:hover {
   border-color: #777;
+}
+
+.copy-icon svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.step-command,
+.update-code {
+  position: relative;
 }
 
 .install-panel pre {
   overflow-x: auto;
   margin: 12px 0;
-  padding: 20px;
+  padding: 20px 58px 20px 20px;
   border: 1px solid var(--line);
   background: #050505;
   color: var(--text);
@@ -402,10 +423,10 @@ pre {
   background: var(--surface);
 }
 
-.update-card > pre {
+.update-code pre {
   overflow-x: auto;
   margin: 14px 0;
-  padding: 18px;
+  padding: 18px 58px 18px 18px;
   border: 1px solid var(--line);
   background: #050505;
   color: var(--text);

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Bounds is a minimal terminal downloader for video and audio.">
   <title>Bounds — media downloads, simply</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -123,9 +124,17 @@
       <div class="update-card">
         <div class="code-heading">
           <span>UPDATE COMMAND</span>
-          <button class="copy-button" id="copy-update" type="button">Copy update command</button>
         </div>
-        <pre><code id="update-command">pipx install --force "https://github.com/BipinDev404/Bound/archive/refs/heads/main.zip"</code></pre>
+        <div class="update-code">
+          <pre><code id="update-command">pipx install --force "https://github.com/BipinDev404/Bound/archive/refs/heads/main.zip"</code></pre>
+          <button class="copy-icon" id="copy-update" type="button"
+                  aria-label="Copy update command" title="Copy update command">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="13" rx="2"></rect>
+              <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"></path>
+            </svg>
+          </button>
+        </div>
         <p class="copy-status" id="update-status" aria-live="polite"></p>
         <p class="update-note">Updates are available after the project owner publishes changes to the public <code>main</code> branch. This does not update ffmpeg.</p>
       </div>
