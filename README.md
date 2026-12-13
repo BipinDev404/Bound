@@ -24,11 +24,26 @@ brew install ffmpeg
 sudo apt install ffmpeg
 ```
 
-Install Bounds from the repository with pipx:
+ffmpeg is a separate system tool and must be installed once using the command
+for your operating system; pipx cannot install system packages.
+If Bounds does not find ffmpeg when it starts, it offers to run the detected
+package-manager install command. Press Enter to accept or choose No to skip.
+
+Install Bounds directly from GitHub with pipx. This installs the Python
+dependencies automatically and makes the `bounds` command available:
 
 ```bash
 pipx install git+https://github.com/Bipindev404/Bounds.git
 ```
+
+After the `bound_cli` package is published to PyPI, users can instead run:
+
+```bash
+pipx install bound_cli
+```
+
+The PyPI name `bounds` is already used by another project, so Bounds will use
+the distribution name `bound_cli`. The app command remains `bounds`.
 
 Or clone the project and install it locally:
 

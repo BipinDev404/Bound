@@ -72,6 +72,7 @@ THEME: dict[str, Any] = {
     "media_panel_title": "MEDIA DETAILS",
     "media_label_width": 10,
     "format_prompt": "FORMAT › Choose video quality or audio format",
+    "ffmpeg_install_prompt": "Install ffmpeg now? Press Enter for Yes.",
     "video_qualities": ("360p", "480p", "720p", "1080p", "Best"),
     "audio_formats": ("MP3", "M4A"),
     "border_boxes": {
@@ -250,6 +251,14 @@ def choose_format(
     if mode == "audio":
         return mode, "Best", value
     return mode, value, None
+
+
+def confirm_ffmpeg_install() -> Optional[bool]:
+    return questionary.confirm(
+        " " * THEME["left_margin"] + THEME["ffmpeg_install_prompt"],
+        default=True,
+        style=_question_style,
+    ).ask()
 
 
 class ThemedBarColumn(ProgressColumn):

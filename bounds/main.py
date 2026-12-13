@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import platform
+import shutil
 import subprocess
 import sys
 from dataclasses import asdict
@@ -25,15 +26,59 @@ except ModuleNotFoundError as error:
     raise
 
 
-def _ffmpeg_install_message() -> str:
+def _ffmpeg_install_command() -> tuple[Optional[list[str]], str]:
     system = platform.system()
     if system == "Windows":
-        command = "winget install ffmpeg"
+        if shutil.which("winget"):
+            return (
+                ["winget", "install", "--id", "Gyan.FFmpeg", "-e"],
+                "winget install --id Gyan.FFmpeg -e",
+            )
+        return None, "Install ffmpeg from https://ffmpeg.org/download.html"
     elif system == "Darwin":
-        command = "brew install ffmpeg"
+        if shutil.which("brew"):
+            return ["brew", "install", "ffmpeg"], "brew install ffmpeg"
+        return None, "Install Homebrew, then run `brew install ffmpeg`"
     else:
-        command = "sudo apt install ffmpeg"
-    return f"ffmpeg was not found. Install it with `{command}` for audio conversion and merged video."
+        if shutil.which("apt"):
+            return ["sudo", "apt", "install", "ffmpeg"], "sudo apt install ffmpeg"
+        if shutil.which("dnf"):
+            return ["sudo", "dnf", "install", "ffmpeg"], "sudo dnf install ffmpeg"
+        if shutil.which("pacman"):
+            return ["sudo", "pacman", "-S", "--needed", "ffmpeg"], "sudo pacman -S ffmpeg"
+        return None, "Install ffmpeg using your Linux distribution's package manager"
+
+
+def _offer_ffmpeg_install() -> None:
+    if downloader.ffmpeg_path():
+        return
+
+    command, instruction = _ffmpeg_install_command()
+    ui.show_warning(
+        "ffmpeg is needed for audio conversion and merged video. "
+        f"Install command: {instruction}"
+    )
+    if command is None:
+        return
+    try:
+        should_install = ui.confirm_ffmpeg_install()
+    except (KeyboardInterrupt, EOFError):
+        return
+    if not should_install:
+        return
+
+    ui.console.print("Installing ffmpeg…")
+    try:
+        result = subprocess.run(command, check=False)
+    except OSError:
+        ui.show_error(f"Could not start the installer. Run `{instruction}` manually.")
+        return
+    if result.returncode:
+        ui.show_error(f"ffmpeg installation failed. Run `{instruction}` manually.")
+    elif not downloader.ffmpeg_path():
+        ui.show_warning("Installation finished. Restart your terminal if ffmpeg is still not detected.")
+    else:
+        ui.console.print("[green]✓ ffmpeg is ready.[/]")
 
 
 def _url_for_entry(entry: dict[str, Any]) -> Optional[str]:
@@ -216,8 +261,7 @@ def main() -> int:
     ui.set_border_style(settings.border_style)
     if settings.banner:
         ui.show_banner()
-    if not downloader.ffmpeg_path():
-        ui.show_warning(_ffmpeg_install_message())
+    _offer_ffmpeg_install()
 
     if arguments:
         try:
