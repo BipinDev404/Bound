@@ -315,13 +315,46 @@ h1 span {
   padding: 22px;
 }
 
-.code-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+.os-caption {
+  margin-bottom: 12px;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.install-step {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+
+.step-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.step-number {
+  color: var(--quiet);
+  font-family: ui-monospace, monospace;
+  font-size: 0.76rem;
+}
+
+.step-heading h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.step-detail {
+  margin: 6px 0 12px 34px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.step-link {
+  display: inline-block;
+  margin-left: 34px;
+  color: var(--text);
+  font-size: 0.84rem;
 }
 
 .copy-button {
@@ -338,7 +371,7 @@ h1 span {
 
 .install-panel pre {
   overflow-x: auto;
-  margin: 18px 0 0;
+  margin: 12px 0;
   padding: 20px;
   border: 1px solid var(--line);
   background: #050505;
@@ -357,6 +390,36 @@ pre {
   margin: 8px 0 0;
   color: var(--muted);
   font-size: 0.78rem;
+}
+
+.update-section {
+  padding-bottom: 112px;
+}
+
+.update-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.update-card > pre {
+  overflow-x: auto;
+  margin: 14px 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: #050505;
+  color: var(--text);
+  font-size: 0.84rem;
+}
+
+.update-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.update-note code {
+  color: var(--text);
 }
 
 .install-note {

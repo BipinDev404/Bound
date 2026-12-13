@@ -15,6 +15,7 @@
       <a href="#features">Features</a>
       <a href="#install">Install</a>
       <a href="#usage">Commands</a>
+      <a href="#update">Update</a>
       <a class="github-link" href="https://github.com/BipinDev404/Bound">GitHub ↗</a>
     </nav>
   </header>
@@ -73,8 +74,8 @@
     <section class="install-section page-width" id="install">
       <div class="section-heading">
         <p class="eyebrow">GET STARTED</p>
-        <h2>One install. Your terminal.</h2>
-        <p>Choose your operating system and run the setup commands.</p>
+        <h2>Start from a fresh computer.</h2>
+        <p>Install the system tools first, then Bounds. Choose your operating system for step-by-step commands.</p>
       </div>
 
       <div class="install-card">
@@ -87,18 +88,15 @@
                   aria-selected="false" aria-controls="install-panel" data-os="linux">Linux</button>
         </div>
         <div class="install-panel" id="install-panel" role="tabpanel" aria-labelledby="tab-macos">
-          <div class="code-heading">
-            <span id="os-caption">macOS · Homebrew</span>
-            <button class="copy-button" id="copy-command" type="button">Copy commands</button>
-          </div>
-          <pre><code id="install-command"></code></pre>
+          <p class="os-caption" id="os-caption">macOS · Homebrew</p>
+          <div class="step-list" id="install-steps"></div>
           <p class="copy-status" id="copy-status" aria-live="polite"></p>
         </div>
       </div>
       <p class="install-note">
-        The installer adds Bounds and its Python dependencies. ffmpeg is required
-        for MP3 conversion and merged video. Restart your terminal after
-        <code>pipx ensurepath</code>.
+        Bounds installs its Python dependencies automatically. ffmpeg is needed
+        for MP3 conversion and merged video. After changing PATH, close and
+        reopen your terminal before running <code>bounds</code>.
       </p>
     </section>
 
@@ -113,6 +111,23 @@
         <div><code>bounds "LINK" mp3</code><span>Download audio as MP3</span></div>
         <div><code>bounds history</code><span>Show recent downloads</span></div>
         <div><code>bounds config</code><span>Show your settings</span></div>
+      </div>
+    </section>
+
+    <section class="update-section page-width" id="update">
+      <div class="section-heading">
+        <p class="eyebrow">STAY CURRENT</p>
+        <h2>Update Bounds from your terminal.</h2>
+        <p>Close Bounds, then copy and run this command in your terminal to install the latest public GitHub version.</p>
+      </div>
+      <div class="update-card">
+        <div class="code-heading">
+          <span>UPDATE COMMAND</span>
+          <button class="copy-button" id="copy-update" type="button">Copy update command</button>
+        </div>
+        <pre><code id="update-command">pipx install --force "https://github.com/BipinDev404/Bound/archive/refs/heads/main.zip"</code></pre>
+        <p class="copy-status" id="update-status" aria-live="polite"></p>
+        <p class="update-note">Updates are available after the project owner publishes changes to the public <code>main</code> branch. This does not update ffmpeg.</p>
       </div>
     </section>
 
