@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bounds"
+version = "1.0.0"
+description = "A minimal terminal downloader powered by yt-dlp."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = [
+    "questionary>=2.0",
+    "rich>=13.7",
+    "yt-dlp>=2024.3.10",
+]
+
+[project.scripts]
+bounds = "bounds.main:main"
+
+[tool.setuptools.packages.find]
+include = ["bounds*"]
