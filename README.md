@@ -33,8 +33,10 @@ Install Bounds directly from GitHub with pipx. This installs the Python
 dependencies automatically and makes the `bounds` command available:
 
 ```bash
-pipx install git+https://github.com/Bipindev404/Bounds.git
+pipx install "https://github.com/BipinDev404/Bound/archive/refs/heads/main.zip"
 ```
+
+This ZIP install does not require Git to be installed.
 
 After the `bound_cli` package is published to PyPI, users can instead run:
 
@@ -48,8 +50,8 @@ the distribution name `bound_cli`. The app command remains `bounds`.
 Or clone the project and install it locally:
 
 ```bash
-git clone https://github.com/Bipindev404/Bounds.git
-cd Bounds
+git clone https://github.com/BipinDev404/Bound.git
+cd Bound
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
@@ -90,6 +92,13 @@ Configuration values can be edited in `~/.bounds/config.json`:
 
 Supported `border_style` values are `rounded`, `square`, `double`, and `ascii`.
 Change `THEME` in `bounds/ui.py` to customize the banner, spacing, border,
-progress bar, and monochrome prompt styling.
+progress bar, and color styling.
 
 For personal use. Only download content you own or have permission to download.
+
+## Website
+
+The static install guide is in `docs/`. To publish it with GitHub Pages, open
+the repository's **Settings → Pages**, choose **Deploy from a branch**, select
+`main` and the `/docs` folder, then save. The site will be available at
+`https://bipindev404.github.io/Bound/`.

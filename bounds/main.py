@@ -154,17 +154,18 @@ def _interactive_download(
     url: str,
     settings: config_store.Config,
     direct_mode: Optional[str] = None,
-) -> None:
+) -> bool:
     try:
         with ui.loading(ui.THEME["loading_message"]):
             info = downloader.extract_info(url)
     except downloader.DownloadError as error:
         ui.show_error(str(error))
-        return
+        return False
 
     media = _select_media(info, interactive=True)
     if not media:
-        return
+        return False
+    downloaded = False
     for entry in media:
         item_url = _url_for_entry(entry)
         if not item_url:
@@ -186,13 +187,41 @@ def _interactive_download(
                 settings.default_quality,
             )
             if selected_format is None:
-                return
+                return downloaded
             mode, quality, audio_format = selected_format
         else:
             mode = direct_mode
             quality = "Best"
             audio_format = "MP3" if mode == "audio" else None
-        _download_one(item_url, item_info, settings, mode, quality, audio_format)
+        downloaded = (
+            _download_one(item_url, item_info, settings, mode, quality, audio_format)
+            or downloaded
+        )
+    return downloaded
+
+
+def _interactive_loop(settings: config_store.Config) -> int:
+    while True:
+        try:
+            link = ui.ask_link()
+        except (KeyboardInterrupt, EOFError):
+            return 0
+        if link is None or link.strip().lower() == "q":
+            return 0
+        if not link.strip():
+            continue
+        try:
+            downloaded = _interactive_download(link.strip(), settings)
+        except (KeyboardInterrupt, EOFError):
+            ui.show_error("Cancelled.")
+            continue
+        if downloaded:
+            try:
+                action = ui.choose_next_action()
+            except (KeyboardInterrupt, EOFError):
+                return 0
+            if action != "another":
+                return 0
 
 
 def _run_update() -> int:
@@ -265,28 +294,18 @@ def main() -> int:
 
     if arguments:
         try:
-            _interactive_download(
+            downloaded = _interactive_download(
                 arguments[0],
                 settings,
                 direct_mode="audio" if len(arguments) == 2 else "video",
             )
+            if downloaded and ui.choose_next_action() == "another":
+                return _interactive_loop(settings)
         except (KeyboardInterrupt, EOFError):
             ui.show_error("Cancelled.")
         return 0
 
-    while True:
-        try:
-            link = ui.ask_link()
-        except (KeyboardInterrupt, EOFError):
-            return 0
-        if link is None or link.strip().lower() == "q":
-            return 0
-        if not link.strip():
-            continue
-        try:
-            _interactive_download(link.strip(), settings)
-        except (KeyboardInterrupt, EOFError):
-            ui.show_error("Cancelled.")
+    return _interactive_loop(settings)
 
 
 if __name__ == "__main__":

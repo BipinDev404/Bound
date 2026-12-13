@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bounds is a minimal terminal downloader for video and audio.">
+  <title>Bounds — media downloads, simply</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="#top" aria-label="Bounds home">BOUNDS<span>.</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#usage">Commands</a>
+      <a class="github-link" href="https://github.com/BipinDev404/Bound">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero page-width" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">A SMALL TOOL FOR THE TERMINAL</p>
+        <h1>Video and audio.<br><span>Within bounds.</span></h1>
+        <p class="hero-description">
+          Paste a link, choose a format, and save it locally. A clean terminal
+          interface powered by yt-dlp.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-light" href="#install">Install Bounds <span>↓</span></a>
+          <a class="text-link" href="https://github.com/BipinDev404/Bound">View source ↗</a>
+        </div>
+      </div>
+      <div class="terminal-card" aria-label="Bounds terminal preview">
+        <div class="terminal-heading">
+          <span class="terminal-mark">●</span>
+          <span>BOUNDS / TERMINAL</span>
+          <span class="terminal-status">READY</span>
+        </div>
+        <div class="terminal-body">
+          <p><span class="prompt">$</span> bounds</p>
+          <pre class="mini-logo">█████  ███  █   █  █   █  ████  ████
+█   █ █   █ █   █  ██  █  █   █ █
+█████ █   █ █   █  █ █ █  █   █  ███
+█   █ █   █  █ █   █  ██  █   █     █
+█████  ███    █    █   █  ████  ████</pre>
+          <p class="terminal-muted">Paste a link. Get the file.</p>
+          <p><span class="prompt">Link ›</span> <span class="cursor" aria-hidden="true"></span></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature-strip page-width" id="features" aria-label="Features">
+      <article>
+        <span class="feature-index">01</span>
+        <h2>Video</h2>
+        <p>Choose MP4 quality from 360p to Best.</p>
+      </article>
+      <article>
+        <span class="feature-index">02</span>
+        <h2>Audio</h2>
+        <p>Save audio as MP3 or M4A.</p>
+      </article>
+      <article>
+        <span class="feature-index">03</span>
+        <h2>Playlists</h2>
+        <p>Select individual items or download all.</p>
+      </article>
+    </section>
+
+    <section class="install-section page-width" id="install">
+      <div class="section-heading">
+        <p class="eyebrow">GET STARTED</p>
+        <h2>One install. Your terminal.</h2>
+        <p>Choose your operating system and run the setup commands.</p>
+      </div>
+
+      <div class="install-card">
+        <div class="os-tabs" role="tablist" aria-label="Choose operating system">
+          <button class="os-tab active" id="tab-macos" type="button" role="tab"
+                  aria-selected="true" aria-controls="install-panel" data-os="macos">macOS</button>
+          <button class="os-tab" id="tab-windows" type="button" role="tab"
+                  aria-selected="false" aria-controls="install-panel" data-os="windows">Windows</button>
+          <button class="os-tab" id="tab-linux" type="button" role="tab"
+                  aria-selected="false" aria-controls="install-panel" data-os="linux">Linux</button>
+        </div>
+        <div class="install-panel" id="install-panel" role="tabpanel" aria-labelledby="tab-macos">
+          <div class="code-heading">
+            <span id="os-caption">macOS · Homebrew</span>
+            <button class="copy-button" id="copy-command" type="button">Copy commands</button>
+          </div>
+          <pre><code id="install-command"></code></pre>
+          <p class="copy-status" id="copy-status" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="install-note">
+        The installer adds Bounds and its Python dependencies. ffmpeg is required
+        for MP3 conversion and merged video. Restart your terminal after
+        <code>pipx ensurepath</code>.
+      </p>
+    </section>
+
+    <section class="usage-section page-width" id="usage">
+      <div class="section-heading">
+        <p class="eyebrow">AFTER INSTALL</p>
+        <h2>Short commands. Clear choices.</h2>
+      </div>
+      <div class="command-list">
+        <div><code>bounds</code><span>Open the interactive downloader</span></div>
+        <div><code>bounds "LINK"</code><span>Download best-quality MP4</span></div>
+        <div><code>bounds "LINK" mp3</code><span>Download audio as MP3</span></div>
+        <div><code>bounds history</code><span>Show recent downloads</span></div>
+        <div><code>bounds config</code><span>Show your settings</span></div>
+      </div>
+    </section>
+
+    <section class="local-note page-width">
+      <span class="local-symbol" aria-hidden="true">⌘</span>
+      <div>
+        <h2>Runs on your computer</h2>
+        <p>This site is an install guide. Bounds runs in your terminal; your downloads stay on your device.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer page-width">
+    <a class="wordmark" href="#top">BOUNDS<span>.</span></a>
+    <p>Created by Bipin Yadav · <a href="https://github.com/BipinDev404">GitHub: Bipindev404</a></p>
+    <p class="legal">For personal use. Only download content you own or have permission to download.</p>
+  </footer>
+</body>
+</html>
