@@ -165,6 +165,21 @@ def _interactive_download(
     media = _select_media(info, interactive=True)
     if not media:
         return False
+    is_playlist = bool(downloader.playlist_entries(info))
+    ui.show_video(info)
+    if direct_mode is None:
+        selected_format = ui.choose_format(
+            settings.default_mode,
+            settings.default_quality,
+        )
+        if selected_format is None:
+            return False
+        mode, quality, audio_format = selected_format
+    else:
+        mode = direct_mode
+        quality = "Best"
+        audio_format = "MP3" if mode == "audio" else None
+
     downloaded = False
     for entry in media:
         item_url = _url_for_entry(entry)
@@ -180,19 +195,8 @@ def _interactive_download(
         except downloader.DownloadError as error:
             ui.show_error(str(error))
             continue
-        ui.show_video(item_info)
-        if direct_mode is None:
-            selected_format = ui.choose_format(
-                settings.default_mode,
-                settings.default_quality,
-            )
-            if selected_format is None:
-                return downloaded
-            mode, quality, audio_format = selected_format
-        else:
-            mode = direct_mode
-            quality = "Best"
-            audio_format = "MP3" if mode == "audio" else None
+        if is_playlist:
+            ui.show_video(item_info)
         downloaded = (
             _download_one(item_url, item_info, settings, mode, quality, audio_format)
             or downloaded
