@@ -40,7 +40,7 @@ THEME: dict[str, Any] = {
         "█   █ █   █   █   █  █  ██  █   █      █\n"
         "████   ███     ███   █   █  ████   █████"
     ),
-    "tagline": "Paste a link. Get the file.",
+    "tagline": "One link in. Your media, ready.",
     "tagline_style": "bold white",
     "banner_style": "bold bright_cyan",
     "banner_width": 76,
