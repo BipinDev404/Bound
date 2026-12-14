@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from typing import Any, Iterator, Optional, Tuple
+from typing import Any, Iterator, Optional
 
 import questionary
 from prompt_toolkit.styles import Style
@@ -74,8 +74,6 @@ THEME: dict[str, Any] = {
     "format_prompt": "FORMAT › Choose video quality or audio format",
     "ffmpeg_install_prompt": "Install ffmpeg now? Press Enter for Yes.",
     "next_action_prompt": "DOWNLOAD COMPLETE  What would you like to do?",
-    "video_qualities": ("360p", "480p", "720p", "1080p", "Best"),
-    "audio_formats": ("MP3", "M4A"),
     "border_boxes": {
         "rounded": box.ROUNDED,
         "square": box.SQUARE,
@@ -175,11 +173,14 @@ def show_video(info: dict[str, Any]) -> None:
         str(info.get("channel") or info.get("uploader") or "Unknown"),
     )
     metadata.add_row("DURATION", duration_text)
-    details = Group(
-        Text(str(info.get("title") or "Untitled"), style=THEME["text_style"]),
-        Rule(style=THEME["banner_divider"]),
-        metadata,
-    )
+    detail_rows: list[Any] = [
+        Text(str(info.get("title") or "Untitled"), style=THEME["text_style"])
+    ]
+    preview = _preview_link(info)
+    if preview is not None:
+        detail_rows.append(preview)
+    detail_rows.extend((Rule(style=THEME["banner_divider"]), metadata))
+    details = Group(*detail_rows)
     _print_left(
         Panel(
             details,
@@ -192,6 +193,18 @@ def show_video(info: dict[str, Any]) -> None:
             expand=False,
         )
     )
+
+
+def _preview_link(info: dict[str, Any]) -> Optional[Text]:
+    preview = Text()
+    thumbnail = info.get("thumbnail")
+    if isinstance(thumbnail, str) and thumbnail.startswith(("https://", "http://")):
+        preview.append(
+            "OPEN PREVIEW ↗",
+            style=f"{THEME['accent_style']} underline link {thumbnail}",
+        )
+        return preview
+    return None
 
 
 def show_playlist(entries: list[dict[str, Any]]) -> Optional[list[int]]:
@@ -218,40 +231,38 @@ def show_playlist(entries: list[dict[str, Any]]) -> Optional[list[int]]:
 
 
 def choose_format(
+    formats: list[dict[str, str]],
     default_mode: str,
     default_quality: str,
-) -> Optional[Tuple[str, str, Optional[str]]]:
-    choices = [
-        questionary.Choice(
-            f"Video  ·  MP4  ·  {quality}",
-            value=f"video:{quality}",
-        )
-        for quality in THEME["video_qualities"]
-    ]
-    choices.extend(
-        questionary.Choice(
-            f"Audio  ·  {audio_format}",
-            value=f"audio:{audio_format}",
-        )
-        for audio_format in THEME["audio_formats"]
-    )
-    default = (
+    exclude: Optional[str] = None,
+    prompt: Optional[str] = None,
+) -> Optional[dict[str, str]]:
+    available = [item for item in formats if item["key"] != exclude]
+    if not available:
+        return None
+    if len(available) == 1:
+        return available[0]
+    preferred = (
         f"video:{default_quality}"
         if default_mode == "video"
         else "audio:MP3"
     )
+    default = next(
+        (item["key"] for item in available if item["key"].startswith(preferred)),
+        available[0]["key"],
+    )
     selected = questionary.select(
-        " " * THEME["left_margin"] + THEME["format_prompt"],
-        choices=choices,
+        " " * THEME["left_margin"] + (prompt or THEME["format_prompt"]),
+        choices=[
+            questionary.Choice(item["label"], value=item["key"])
+            for item in available
+        ],
         default=default,
         style=_question_style,
     ).ask()
     if selected is None:
         return None
-    mode, value = selected.split(":", 1)
-    if mode == "audio":
-        return mode, "Best", value
-    return mode, value, None
+    return next(item for item in available if item["key"] == selected)
 
 
 def confirm_ffmpeg_install() -> Optional[bool]:

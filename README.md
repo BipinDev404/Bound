@@ -73,8 +73,10 @@ bounds config                # current settings and config path
 bounds update                # update yt-dlp
 ```
 
-Interactive mode offers video qualities (360p through Best), MP3/M4A audio,
-and playlist item selection. Files are saved to `~/Downloads` by default.
+Interactive mode detects formats reported for each link, including available
+video resolutions, audio formats, and image-only links. A single available
+format downloads automatically; playlist format choices are reused for all
+selected items. Files are saved to `~/Downloads` by default.
 Settings and download history live in `~/.bounds/config.json` and
 `~/.bounds/history.json`.
 
