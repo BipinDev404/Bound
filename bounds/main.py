@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import json
 import platform
 import queue
 import re
@@ -34,7 +36,7 @@ _UPDATE_URL = (
     "https://github.com/BipinDev404/Bound/archive/refs/heads/main.zip"
 )
 _REMOTE_PROJECT_FILE = (
-    "https://raw.githubusercontent.com/BipinDev404/Bound/main/pyproject.toml"
+    "https://api.github.com/repos/BipinDev404/Bound/contents/pyproject.toml?ref=main"
 )
 
 
@@ -53,10 +55,14 @@ def _start_background_update_check() -> tuple[
         try:
             request = Request(
                 _REMOTE_PROJECT_FILE,
-                headers={"User-Agent": "Bounds-CLI"},
+                headers={
+                    "Accept": "application/vnd.github+json",
+                    "User-Agent": "Bounds-CLI",
+                },
             )
             with urlopen(request, timeout=3) as response:
-                project_file = response.read(256_000).decode("utf-8")
+                file_data = json.loads(response.read(256_000).decode("utf-8"))
+            project_file = base64.b64decode(file_data["content"]).decode("utf-8")
             match = re.search(
                 r'(?m)^version\s*=\s*"([^"]+)"',
                 project_file,
@@ -66,7 +72,7 @@ def _start_background_update_check() -> tuple[
             remote_version = match.group(1)
             if _version_key(remote_version) <= _version_key(__version__):
                 return
-        except (OSError, UnicodeDecodeError, ValueError):
+        except (KeyError, OSError, TypeError, UnicodeDecodeError, ValueError):
             return
 
         with update_lock:
