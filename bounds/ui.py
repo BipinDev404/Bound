@@ -34,18 +34,20 @@ THEME: dict[str, Any] = {
     "error_style": "bold red",
     "warning_style": "yellow",
     "banner_art": (
-        "█████   ███    █   █  █   █  ████    ████\n"
-        "█   █  █   █   █   █  ██  █  █   █  █\n"
-        "█████  █   █   █   █  █ █ █  █   █   ███\n"
-        "█   █  █   █   █   █  █  ██  █   █      █\n"
-        "█████   ███     ███   █   █  ████   ████"
+        "████   ███    █   █  █   █  ████   █████\n"
+        "█   █ █   █   █   █  ██  █  █   █  █\n"
+        "████  █   █   █   █  █ █ █  █   █  ████\n"
+        "█   █ █   █   █   █  █  ██  █   █      █\n"
+        "████   ███     ███   █   █  ████   █████"
     ),
     "tagline": "Paste a link. Get the file.",
     "tagline_style": "bold white",
     "banner_style": "bold bright_cyan",
-    "banner_width": 58,
+    "banner_width": 76,
+    "banner_kicker": "BOUNDS  /  MEDIA DOWNLOADER",
     "banner_divider": "grey50",
-    "banner_features": "VIDEO  ·  AUDIO  ·  PLAYLISTS",
+    "banner_features": "VIDEO    AUDIO    IMAGES    PLAYLISTS",
+    "banner_hint": "PASTE A LINK TO BEGIN  ·  Q TO QUIT",
     "developer_name": "Bipin Yadav",
     "github_handle": "Bipindev404",
     "bar_complete": "bright_cyan",
@@ -123,19 +125,22 @@ def show_banner() -> None:
         no_wrap=True,
     )
     tagline = Text(str(THEME["tagline"]), style=THEME["tagline_style"])
-    features = Text(str(THEME["banner_features"]), style=THEME["muted_style"])
-    developer = Text("DEVELOPER  ", style=THEME["muted_style"])
-    developer.append(str(THEME["developer_name"]), style=THEME["text_style"])
-    github = Text("GITHUB     ", style=THEME["muted_style"])
-    github.append("github.com/", style=THEME["muted_style"])
-    github.append(str(THEME["github_handle"]), style=THEME["accent_style"])
+    features = Text(str(THEME["banner_features"]), style=THEME["accent_style"])
+    hint = Text(str(THEME["banner_hint"]), style=THEME["muted_style"])
+    credits = Text("MADE BY  ", style=THEME["muted_style"])
+    credits.append(str(THEME["developer_name"]), style=THEME["text_style"])
+    credits.append("   ·   ", style=THEME["muted_style"])
+    credits.append(
+        str(THEME["github_handle"]),
+        style=f"{THEME['accent_style']} underline link https://github.com/{THEME['github_handle']}",
+    )
     content = Group(
         wordmark,
-        Rule(style=THEME["banner_divider"]),
         tagline,
         features,
-        developer,
-        github,
+        Rule(style=THEME["banner_divider"]),
+        hint,
+        credits,
     )
     _print_left(
         Panel(
@@ -144,6 +149,8 @@ def show_banner() -> None:
             border_style=THEME["border_color"],
             padding=(THEME["spacing"], THEME["panel_horizontal_padding"]),
             width=_panel_width(THEME["banner_width"]),
+            title=Text(str(THEME["banner_kicker"]), style=THEME["accent_style"]),
+            title_align="left",
             expand=False,
         )
     )
