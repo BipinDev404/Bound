@@ -88,13 +88,18 @@ Configuration values can be edited in `~/.bounds/config.json`:
   "default_mode": "video",
   "default_quality": "Best",
   "border_style": "rounded",
-  "banner": true
+  "banner": true,
+  "auto_update": true
 }
 ```
 
 Supported `border_style` values are `rounded`, `square`, `double`, and `ascii`.
 Change `THEME` in `bounds/ui.py` to customize the banner, spacing, border,
 progress bar, and color styling.
+Bounds checks GitHub for a newer version in the background when it starts.
+Automatic updates are enabled by default and can be disabled with
+`"auto_update": false` in this file. If an update is installed, restart Bounds
+to use it.
 
 For personal use. Only download content you own or have permission to download.
 

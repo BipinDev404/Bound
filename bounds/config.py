@@ -29,6 +29,7 @@ class Config:
     default_quality: str = "Best"
     border_style: str = "rounded"
     banner: bool = True
+    auto_update: bool = True
 
 
 def _read_json(path: Path, default: Any) -> Any:
@@ -59,6 +60,7 @@ def load_config() -> Config:
         or not isinstance(values["border_style"], str)
         or values["border_style"] not in _VALID_BORDERS
         or not isinstance(values["banner"], bool)
+        or not isinstance(values["auto_update"], bool)
         or not isinstance(values["download_folder"], str)
         or not values["download_folder"].strip()
     ):

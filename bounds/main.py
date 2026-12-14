@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import argparse
 import platform
+import queue
+import re
 import shutil
 import subprocess
 import sys
+import threading
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Optional
+from urllib.request import Request, urlopen
 
 from bounds import __version__
 from bounds import config as config_store
@@ -24,6 +28,94 @@ except ModuleNotFoundError as error:
         )
         raise SystemExit(1) from None
     raise
+
+
+_UPDATE_URL = (
+    "https://github.com/BipinDev404/Bound/archive/refs/heads/main.zip"
+)
+_REMOTE_PROJECT_FILE = (
+    "https://raw.githubusercontent.com/BipinDev404/Bound/main/pyproject.toml"
+)
+
+
+def _version_key(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in re.findall(r"\d+", version))
+
+
+def _start_background_update_check() -> tuple[
+    "queue.Queue[tuple[str, str]]",
+    Any,
+]:
+    results: "queue.Queue[tuple[str, str]]" = queue.Queue(maxsize=1)
+    update_lock = threading.Lock()
+
+    def check_and_install() -> None:
+        try:
+            request = Request(
+                _REMOTE_PROJECT_FILE,
+                headers={"User-Agent": "Bounds-CLI"},
+            )
+            with urlopen(request, timeout=3) as response:
+                project_file = response.read(256_000).decode("utf-8")
+            match = re.search(
+                r'(?m)^version\s*=\s*"([^"]+)"',
+                project_file,
+            )
+            if not match:
+                return
+            remote_version = match.group(1)
+            if _version_key(remote_version) <= _version_key(__version__):
+                return
+        except (OSError, UnicodeDecodeError, ValueError):
+            return
+
+        with update_lock:
+            pipx = shutil.which("pipx")
+            if not pipx:
+                results.put(("failed", remote_version))
+                return
+            try:
+                completed = subprocess.run(
+                    [pipx, "install", "--force", _UPDATE_URL],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    timeout=300,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                results.put(("failed", remote_version))
+                return
+            results.put(
+                ("updated" if completed.returncode == 0 else "failed", remote_version)
+            )
+
+    threading.Thread(
+        target=check_and_install,
+        name="bounds-update-check",
+        daemon=True,
+    ).start()
+    return results, update_lock
+
+
+def _report_background_update(
+    results: Optional["queue.Queue[tuple[str, str]]"],
+) -> bool:
+    if results is None:
+        return False
+    try:
+        status, version = results.get_nowait()
+    except queue.Empty:
+        return False
+    if status == "updated":
+        ui.show_warning(
+            f"Bounds {version} was installed. Restart Bounds to use the update."
+        )
+        return True
+    ui.show_error(
+        f"Bounds {version} is available, but automatic update failed. "
+        "Run the update command on the Bounds website."
+    )
+    return False
 
 
 def _ffmpeg_install_command() -> tuple[Optional[list[str]], str]:
@@ -274,8 +366,29 @@ def _interactive_download(
     return downloaded
 
 
-def _interactive_loop(settings: config_store.Config) -> int:
+def _download_with_update_pause(
+    url: str,
+    settings: config_store.Config,
+    update_results: Optional["queue.Queue[tuple[str, str]]"],
+    update_lock: Optional[Any],
+    direct_mode: Optional[str] = None,
+) -> Optional[bool]:
+    if update_lock is None:
+        return _interactive_download(url, settings, direct_mode)
+    with update_lock:
+        if _report_background_update(update_results):
+            return None
+        return _interactive_download(url, settings, direct_mode)
+
+
+def _interactive_loop(
+    settings: config_store.Config,
+    update_results: Optional["queue.Queue[tuple[str, str]]"] = None,
+    update_lock: Optional[Any] = None,
+) -> int:
     while True:
+        if _report_background_update(update_results):
+            return 0
         try:
             link = ui.ask_link()
         except (KeyboardInterrupt, EOFError):
@@ -284,11 +397,22 @@ def _interactive_loop(settings: config_store.Config) -> int:
             return 0
         if not link.strip():
             continue
+        if _report_background_update(update_results):
+            return 0
         try:
-            downloaded = _interactive_download(link.strip(), settings)
+            downloaded = _download_with_update_pause(
+                link.strip(),
+                settings,
+                update_results,
+                update_lock,
+            )
         except (KeyboardInterrupt, EOFError):
             ui.show_error("Cancelled.")
             continue
+        if downloaded is None:
+            return 0
+        if _report_background_update(update_results):
+            return 0
         if downloaded:
             try:
                 action = ui.choose_next_action()
@@ -364,22 +488,32 @@ def main() -> int:
     ui.set_border_style(settings.border_style)
     if settings.banner:
         ui.show_banner()
+    update_results = None
+    update_lock = None
+    if settings.auto_update:
+        update_results, update_lock = _start_background_update_check()
     _offer_ffmpeg_install()
+    if _report_background_update(update_results):
+        return 0
 
     if arguments:
         try:
-            downloaded = _interactive_download(
+            downloaded = _download_with_update_pause(
                 arguments[0],
                 settings,
+                update_results,
+                update_lock,
                 direct_mode="audio" if len(arguments) == 2 else "video",
             )
+            if _report_background_update(update_results):
+                return 0
             if downloaded and ui.choose_next_action() == "another":
-                return _interactive_loop(settings)
+                return _interactive_loop(settings, update_results, update_lock)
         except (KeyboardInterrupt, EOFError):
             ui.show_error("Cancelled.")
         return 0
 
-    return _interactive_loop(settings)
+    return _interactive_loop(settings, update_results, update_lock)
 
 
 if __name__ == "__main__":
