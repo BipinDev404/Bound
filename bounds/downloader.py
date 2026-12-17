@@ -246,6 +246,10 @@ def _is_format_unavailable(message: str) -> bool:
             "requested format not available",
             "no video formats found",
             "no formats found",
+            "no matching formats",
+            "requested format is not available",
+            "no such format",
+            "format selection",
         )
     )
 

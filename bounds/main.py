@@ -311,6 +311,9 @@ def _interactive_download(
 
     downloaded = False
     unavailable_items: list[tuple[str, dict[str, Any]]] = []
+    attempted_formats: set[str] = set()
+    if direct_mode is None:
+        attempted_formats.add(selected_format["key"])
     for item_url, item_info in prepared_items:
         if is_playlist:
             ui.show_video(item_info)
@@ -329,46 +332,48 @@ def _interactive_download(
             continue
         downloaded = item_downloaded or downloaded
 
-    if unavailable_items:
-        if direct_mode is not None:
-            ui.show_error(
-                f"{len(unavailable_items)} playlist item(s) did not support the requested format."
-            )
-            return downloaded
-        ui.show_warning(
-            f"{len(unavailable_items)} item(s) did not support the selected format. "
-            "Choose another format to retry them."
+    while unavailable_items:
+        ui.show_error(
+            f"{len(unavailable_items)} item(s) failed with the selected format."
         )
         alternate = ui.choose_format(
             format_choices,
             mode,
             quality,
-            exclude=selected_format["key"],
-            prompt="FORMAT › Choose another format for unavailable items",
+            exclude=sorted(attempted_formats),
+            prompt="FORMAT › Choose another format to retry failed item(s)",
         )
         if alternate is None:
-            return downloaded
-        alternate_mode = alternate["mode"]
-        alternate_quality = alternate["quality"]
-        alternate_audio = alternate["audio_format"] or None
+            break
+        attempted_formats.add(alternate["key"])
+        alternate_unavailable: list[tuple[str, dict[str, Any]]] = []
         for item_url, item_info in unavailable_items:
-            ui.show_video(item_info)
+            if is_playlist:
+                ui.show_video(item_info)
             try:
                 item_downloaded = _download_one(
                     item_url,
                     item_info,
                     settings,
-                    alternate_mode,
-                    alternate_quality,
-                    alternate_audio,
+                    alternate["mode"],
+                    alternate["quality"],
+                    alternate["audio_format"] or None,
                     alternate["selector"],
                 )
             except downloader.FormatUnavailableError:
-                ui.show_error(
-                    "This item is also unavailable in the alternate format."
-                )
+                alternate_unavailable.append((item_url, item_info))
                 continue
             downloaded = item_downloaded or downloaded
+        unavailable_items = alternate_unavailable
+        mode = alternate["mode"]
+        quality = alternate["quality"]
+        if not unavailable_items:
+            break
+    if unavailable_items:
+        ui.show_error(
+            f"{len(unavailable_items)} item(s) still failed. "
+            "No more untried formats are available."
+        )
     return downloaded
 
 

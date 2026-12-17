@@ -241,10 +241,11 @@ def choose_format(
     formats: list[dict[str, str]],
     default_mode: str,
     default_quality: str,
-    exclude: Optional[str] = None,
+    exclude: Optional[list[str]] = None,
     prompt: Optional[str] = None,
 ) -> Optional[dict[str, str]]:
-    available = [item for item in formats if item["key"] != exclude]
+    excluded = set(exclude or [])
+    available = [item for item in formats if item["key"] not in excluded]
     if not available:
         return None
     if len(available) == 1:
